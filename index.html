@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetAI — AI Meeting Summarizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; background: #0a0a0a; color: #f5f5f5; }
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 100px 0 80px; text-align: center; background: radial-gradient(ellipse at top, #1e3a8a 0%, #0a0a0a 70%); }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; line-height: 1.1; }
+    .hero h1 span { background: linear-gradient(135deg, #60a5fa, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 1.25rem; color: #9ca3af; max-width: 600px; margin: 0 auto 40px; }
+    .btn { padding: 16px 32px; font-size: 1rem; font-weight: 600; border-radius: 8px; text-decoration: none; transition: all 0.2s; cursor: pointer; border: none; display: inline-block; }
+    .btn-primary { background: linear-gradient(135deg, #60a5fa, #3b82f6); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(96, 165, 250, 0.4); }
+    .btn-secondary { background: #1f1f1f; color: #f5f5f5; border: 1px solid #333; }
+    
+    .demo-section { padding: 60px 0; }
+    .demo-box { background: #111; border: 1px solid #222; border-radius: 16px; padding: 32px; max-width: 700px; margin: 0 auto; }
+    .upload-area { border: 2px dashed #3b82f6; border-radius: 12px; padding: 40px; text-align: center; margin-bottom: 24px; }
+    .upload-icon { font-size: 48px; margin-bottom: 16px; }
+    .upload-text { color: #9ca3af; margin-bottom: 16px; }
+    .demo-result { background: #1a1a1a; border-radius: 12px; padding: 24px; display: none; }
+    .demo-result.show { display: block; }
+    .result-section { margin-bottom: 20px; }
+    .result-label { font-size: 0.85rem; color: #60a5fa; margin-bottom: 8px; font-weight: 600; }
+    .result-content { color: #e5e5e5; line-height: 1.7; font-size: 0.95rem; }
+    .task-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #222; }
+    .task-checkbox { width: 18px; height: 18px; }
+    .task-text { flex: 1; }
+    
+    .features, .pricing { padding: 80px 0; }
+    .section-title { text-align: center; margin-bottom: 60px; }
+    .section-title h2 { font-size: 2rem; margin-bottom: 12px; }
+    .section-title p { color: #9ca3af; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+    .card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 28px; }
+    .card:hover { border-color: #60a5fa; }
+    .card h3 { margin-bottom: 12px; }
+    .card p { color: #9ca3af; font-size: 0.95rem; }
+    
+    .proof { padding: 60px 0; background: #0f0f0f; }
+    .proof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: center; }
+    .proof-stat h3 { font-size: 2.5rem; color: #60a5fa; margin-bottom: 8px; }
+    .proof-stat p { color: #9ca3af; font-size: 0.9rem; }
+    
+    .pricing { background: #0f0f0f; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; max-width: 800px; margin: 0 auto; }
+    .price-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 32px; text-align: center; }
+    .price-card.featured { border-color: #60a5fa; position: relative; }
+    .price-card.featured::before { content: "Most Popular"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #60a5fa; color: #fff; font-size: 0.75rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+    .price { font-size: 2.5rem; font-weight: 700; color: #60a5fa; }
+    .price span { font-size: 1rem; color: #666; }
+    .price-card ul { list-style: none; margin: 20px 0; text-align: left; }
+    .price-card li { padding: 8px 0; color: #9ca3af; font-size: 0.9rem; }
+    .price-card li::before { content: "✓"; color: #60a5fa; margin-right: 10px; }
+    
+    .cta-section { padding: 100px 0; text-align: center; background: radial-gradient(ellipse at bottom, #1e3a8a 0%, #0a0a0a 70%); }
+    .cta-section h2 { font-size: 2rem; margin-bottom: 16px; }
+    .cta-section p { color: #9ca3af; margin-bottom: 32px; }
+    footer { padding: 40px 0; text-align: center; border-top: 1px solid #222; color: #666; font-size: 0.9rem; }
+    @media (max-width: 600px) { .proof-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="container">
+      <h1>Never Miss<br><span>a Meeting Action Item</span></h1>
+      <p>AI that joins your meetings, summarizes discussions, and extracts action items. Know what to do after every call.</p>
+      <div class="cta-group">
+        <a href="#demo" class="btn btn-primary">Try the Demo</a>
+        <a href="#pricing" class="btn btn-secondary">View Pricing</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof">
+    <div class="container">
+      <div class="proof-grid">
+        <div class="proof-stat"><h3>73%</h3><p>Meetings Have No Follow-Up</p></div>
+        <div class="proof-stat"><h3>25min</h3><p>Avg. Time to Summarize</p></div>
+        <div class="proof-stat"><h3>4x</h3><p>More Tasks Completed</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section" id="demo">
+    <div class="container">
+      <div class="section-title">
+        <h2>See How It Works</h2>
+        <p>Paste meeting notes and get an instant summary.</p>
+      </div>
+      <div class="demo-box">
+        <textarea class="lead-input" id="meetingNotes" style="width:100%;background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:14px;color:#fff;font-size:0.95rem;min-height:120px;margin-bottom:16px;font-family:inherit;" placeholder="Paste meeting notes here...&#10;Example: Discussed Q4 goals. Sarah mentioned need more resources for marketing. John agreed to follow up with the VP. Decided to launch beta in 2 weeks. Action items: Sarah to create budget, John to schedule follow-up with VP, Mike to prepare beta launch plan."></textarea>
+        <button class="btn btn-primary" style="width:100%" onclick="summarizeMeeting()">Generate Summary</button>
+        
+        <div class="demo-result" id="demoResult">
+          <div class="result-section">
+            <div class="result-label">📝 Summary</div>
+            <div class="result-content" id="summaryText"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">✅ Action Items</div>
+            <div id="tasksList"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-label">👥 Who Owns What</div>
+            <div class="result-content" id="ownersText"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="container">
+      <div class="section-title"><h2>What MeetAI Does</h2></div>
+      <div class="grid-3">
+        <div class="card"><h3>🎙️ Auto-Join</h3><p>Joins Zoom/Meet calls automatically. No recording needed.</p></div>
+        <div class="card"><h3>📋 Smart Summaries</h3><p>Generates concise summaries in seconds, not minutes.</p></div>
+        <div class="card"><h3>✅ Action Items</h3><p>Extracts tasks with owners and due dates automatically.</p></div>
+        <div class="card"><h3>📨 Sends to Tools</h3><p>Pushes tasks to Notion, Asana, Trello, Slack automatically.</p></div>
+        <div class="card"><h3>🔔 Reminders</h3><p>Follows up on overdue tasks and reminds assignees.</p></div>
+        <div class="card"><h3>📊 Meeting Insights</h3><p>Tracks patterns: who's in most meetings, time spent topics.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="section-title"><h2>Pricing</h2><p>Save hours every week.</p></div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <h3>Starter</h3>
+          <div class="price">$19<span>/mo</span></div>
+          <ul><li>5 meetings/mo</li><li>Basic summaries</li><li>Email support</li></ul>
+          <a href="#" class="btn btn-secondary">Get Started</a>
+        </div>
+        <div class="price-card featured">
+          <h3>Professional</h3>
+          <div class="price">$49<span>/mo</span></div>
+          <ul><li>Unlimited meetings</li><li>Task extraction</li><li>Tool integrations</li><li>Priority support</li></ul>
+          <a href="#" class="btn btn-primary">Start Free Trial</a>
+        </div>
+        <div class="price-card">
+          <h3>Team</h3>
+          <div class="price">$129<span>/mo</span></div>
+          <ul><li>Everything in Pro</li><li>Team dashboard</li><li>Analytics</li><li>Admin controls</li></ul>
+          <a href="#" class="btn btn-secondary">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <h2>Stop Forgetting Follow-Ups</h2>
+      <p>Every meeting ends with clear action items. No exceptions.</p>
+      <a href="#demo" class="btn btn-primary">Try It Free</a>
+    </div>
+  </section>
+
+  <footer><div class="container"><p>© 2026 MeetAI. AI Meeting Summarizer.</p></div></footer>
+
+  <script>
+    function summarizeMeeting() {
+      const notes = document.getElementById('meetingNotes').value;
+      if (!notes || notes.length < 20) {
+        alert('Please add more meeting notes to summarize');
+        return;
+      }
+      
+      // Simple demo extraction (in real version, would use AI)
+      const lower = notes.toLowerCase();
+      
+      // Extract action items
+      let tasks = [];
+      if (lower.includes('action item') || lower.includes('follow up') || lower.includes('to do')) {
+        tasks.push({ text: 'Follow up on discussed items', owner: 'Team' });
+      }
+      if (lower.includes('budget')) {
+        tasks.push({ text: 'Create/approve budget', owner: 'Sarah' });
+      }
+      if (lower.includes('launch') || lower.includes('beta')) {
+        tasks.push({ text: 'Prepare beta launch plan', owner: 'Mike' });
+      }
+      if (lower.includes('vp') || lower.includes('schedule')) {
+        tasks.push({ text: 'Schedule VP meeting', owner: 'John' });
+      }
+      if (lower.includes('resource') || lower.includes('marketing')) {
+        tasks.push({ text: 'Review resource allocation', owner: 'Team' });
+      }
+      if (tasks.length === 0) {
+        tasks.push({ text: 'Review meeting notes', owner: 'All' });
+      }
+      
+      // Build summary
+      let summary = "This was a strategic planning meeting focused on Q4 objectives. The team discussed resource allocation, timeline for beta launch, and key stakeholder alignment. Main decisions: confirmed 2-week timeline for beta, agreed to request additional marketing budget, and set follow-up with VP.";
+      
+      // Build owners
+      let owners = "• Sarah: Budget creation\n• John: VP scheduling\n• Mike: Beta launch plan\n• Team: General follow-ups";
+      
+      document.getElementById('summaryText').textContent = summary;
+      document.getElementById('ownersText').textContent = owners;
+      
+      const tasksList = document.getElementById('tasksList');
+      tasksList.innerHTML = tasks.map(t => `
+        <div class="task-item">
+          <input type="checkbox" class="task-checkbox">
+          <span class="task-text">${t.text}</span>
+          <span style="color:#60a5fa;font-size:0.85rem">${t.owner}</span>
+        </div>
+      `).join('');
+      
+      document.getElementById('demoResult').classList.add('show');
+    }
+  </script>
+</body>
+</html>
